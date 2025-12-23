@@ -1,0 +1,64 @@
+# ========================
+# Root .gitignore - EducationMaster
+# ========================
+
+# Maven / Java build output
+**/target/
+**/bin/
+**/build/
+**/out/
+
+# Maven Wrapper (keep wrapper JAR)
+.mvn/
+!.mvn/wrapper/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# Logs
+**/*.log
+logs/
+
+# IDEs
+.idea/
+*.iml
+*.iws
+.vscode/
+**/.classpath
+**/.project
+**/.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled artifacts (do NOT ignore all jars)
+*.class
+*.war
+*.ear
+
+# Generated sources
+**/generated-sources/
+
+# Spring / local configs
+application-local.yml
+**/*-local.yml
+.env
+local.properties
+
+# Secrets / keystores
+*.jks
+*.keystore
+secrets.properties
+
+# Embedded databases
+*.h2.db
+*.db
+
+# Test reports
+**/surefire-reports/
+**/failsafe-reports/
+
+# Backup / temp
+*.bak
+*.swp
+*.log.*

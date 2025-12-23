@@ -1,0 +1,277 @@
+{
+	"info": {
+		"_postman_id": "6922e8d2-310f-4800-927a-1fcf16ba8998",
+		"name": "EduMaster",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47049480",
+		"_collection_link": "https://ishita582-9674906.postman.co/workspace/ishita's-Workspace~831c177f-24a5-4770-8850-bd2702ad52f2/collection/47049480-6922e8d2-310f-4800-927a-1fcf16ba8998?action=share&source=collection_link&creator=47049480"
+	},
+	"item": [
+		{
+			"name": "1 - Signup (create user)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('signup status 201', function(){ pm.response.to.have.status(201); });",
+							"try {",
+							"  var id = pm.response.json();",
+							"  if (id) { pm.environment.set('userId', id); console.log('userId ->', id); }",
+							"} catch(e) { console.warn('Could not parse signup response', e); }"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"Postman Test\",\n  \"email\": \"test+pm@example.com\",\n  \"contact\": \"9999999999\",\n  \"address\": \"Test Address\",\n  \"username\": \"pmuser\",\n  \"password\": \"Password123\",\n  \"role\": \"STUDENT\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/auth/signup",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"auth",
+						"signup"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2 - Login (get JWT)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('login ok', function(){ pm.response.to.have.status(200); });",
+							"var json = {};\ntry { json = pm.response.json(); } catch(e) { json = {}; }",
+							"if (json && json.token) { pm.environment.set('token', json.token); console.log('token set'); } else { console.warn('token not found in login response'); }"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"test+pm@example.com\",\n  \"password\": \"Password123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/auth/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3 - List Courses",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('courses listed', function(){ pm.response.to.have.status(200); });",
+							"var arr = [];\ntry { arr = pm.response.json(); } catch(e) { arr = []; }\nif (!pm.environment.get('courseId')) {\n  if (Array.isArray(arr) && arr.length>0) { pm.environment.set('courseId', arr[0].id); console.log('courseId set ->', arr[0].id); } else { pm.environment.set('courseId', 2); console.log('courseId defaulted to 2'); }\n}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/courses",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"courses"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4 - Get Course (materials & enrollments)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('get course ok', function(){ pm.response.to.have.status(200); });",
+							"var json = {};\ntry { json = pm.response.json(); } catch(e) { json = {}; }\nconsole.log('course ->', json);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/courses/{{courseId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"courses",
+						"{{courseId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5 - Enroll (Course -> User, requires token)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('enroll status 201', function(){ pm.response.to.have.status(201); });",
+							"console.log('enroll response:', pm.response.text());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{token}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8081/courses/course/{{courseId}}/register/{{userId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"courses",
+						"course",
+						"{{courseId}}",
+						"register",
+						"{{userId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "6 - List Payments (verify payment created)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('payments ok', function(){ pm.response.to.have.status(200); });",
+							"var arr = [];\ntry { arr = pm.response.json(); } catch(e) { arr = []; }\npm.test('payments array', function(){ pm.expect(arr).to.be.an('array'); });\nconsole.log('payments ->', arr);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8087/payment",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8087",
+					"path": [
+						"payment"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "7 - Get Course Again (confirm enrollment present)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('get course after enroll', function(){ pm.response.to.have.status(200); });",
+							"var json = {};\ntry { json = pm.response.json(); } catch(e) { json = {}; }\npm.test('enrollment present or empty array', function(){ pm.expect(json).to.have.property('enrollment'); pm.expect(json.enrollment).to.be.an('array'); });\nconsole.log('course after enroll ->', json);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/courses/{{courseId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"courses",
+						"{{courseId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "userId",
+			"value": ""
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "courseId",
+			"value": "2"
+		}
+	]
+}
